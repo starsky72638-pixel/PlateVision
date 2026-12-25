@@ -61,6 +61,28 @@ Recognition Pipeline::run(const fs::path& path, bool fixed) {
         if (!recognizer.isInitialized() && !load()) return r;
         r.status = "recognize";
         if (!recognizer.recognizeCharacters(r.characters,r.results,r.scores)) return r;
+        // A local threshold can recover thin strokes lost to uneven green illumination.
+        // Only replace a glyph if the alternative has a clearly stronger score.
+        if (greenPlate && !fixed) {
+            Mat gray, local;
+            cvtColor(r.cropped,gray,COLOR_BGR2GRAY);
+            int radius=max(5,gray.rows/4);
+            adaptiveThreshold(gray,local,255,ADAPTIVE_THRESH_GAUSSIAN_C,
+                              THRESH_BINARY_INV,2*radius+1,12);
+            vector<Mat> alternate;
+            vector<wstring> labels;
+            vector<double> strength;
+            if (segmenter.segmentCharacters(local,alternate,8) &&
+                recognizer.recognizeCharacters(alternate,labels,strength)) {
+                for (size_t i=0;i<strength.size();++i) {
+                    if (strength[i]>r.scores[i]+.055) {
+                        r.characters[i]=alternate[i];
+                        r.results[i]=labels[i];
+                        r.scores[i]=strength[i];
+                    }
+                }
+            }
+        }
         r.status = find(r.results.begin(),r.results.end(),L"?")==r.results.end() ? "ok" : "unknown";
     } catch (const cv::Exception&) { r.status += "_error"; }
     return r;

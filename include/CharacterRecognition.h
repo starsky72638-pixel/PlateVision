@@ -63,7 +63,7 @@ private:
      * @return         匹配到的模板类别索引
      */
     int matchCharacter(const Mat& charImg,
-        const vector<MatchTemplate>& matcher, double& score);
+        const vector<MatchTemplate>& matcher, double& score, vector<double>* ranks = nullptr);
 
     // 缓存的匹配器
     vector<MatchTemplate> m_provinceMatcher;

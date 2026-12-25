@@ -64,11 +64,45 @@ bool CharacterRecognizer::recognizeCharacters(const vector<Mat>& characters,
     results.push_back(idx >= 0 && idx < (int)m_lettLabels.size() ? m_lettLabels[idx] : L"?");
     scores.push_back(sc);
 
-    // 第3位起：数字/字母混合
+    vector<vector<double>> ranks(characters.size());
     for (int i = 2; i < (int)characters.size(); i++) {
-        idx = matchCharacter(characters[i], m_alphanumMatcher, sc);
+        idx = matchCharacter(characters[i], m_alphanumMatcher, sc, &ranks[i]);
         results.push_back(idx >= 0 && idx < (int)m_alnuLabels.size() ? m_alnuLabels[idx] : L"?");
         scores.push_back(sc);
+    }
+
+    // Small green plate hypothesis: energy marker, alphanumeric, four digits.
+    // Compete against the unrestricted reading. Never complete a missing glyph.
+    if (results.size()==8 && find(results.begin(),results.end(),L"?")==results.end()) {
+        const wstring marker=L"DF";
+        const wstring digit=L"0123456789";
+        auto propose = [&](int pos, const wstring& allowed) {
+            int best=-1;
+            for(int k=0;k<(int)ranks[pos].size();++k) {
+                if (allowed.find(m_alnuLabels[k])==wstring::npos) continue;
+                if (best<0 || ranks[pos][k]>ranks[pos][best]) best=k;
+            }
+            return best;
+        };
+        vector<int> choice(8,-1);
+        choice[2]=propose(2,marker);
+        for(int i=4;i<8;++i) choice[i]=propose(i,digit);
+        double penalty=0;
+        for(int i=2;i<8;++i) {
+            if(i==3) continue;
+            const auto& row=ranks[i];
+            if(choice[i]<0 || row[choice[i]]<.40) return true;
+            double gap=*max_element(row.begin(),row.end())-row[choice[i]];
+            if(gap>.16) return true;
+            penalty+=gap;
+        }
+        if(penalty<=.24) {
+            for(int i=2;i<8;++i) {
+                if(i==3 || results[i]==m_alnuLabels[choice[i]]) continue;
+                results[i]=m_alnuLabels[choice[i]];
+                scores[i]=min(scores[i],.65*ranks[i][choice[i]]);
+            }
+        }
     }
 
     return true;
@@ -140,7 +174,7 @@ void CharacterRecognizer::loadTemplatesFromFiles(const wchar_t* templateNames[],
 }
 
 int CharacterRecognizer::matchCharacter(const Mat& charImg,
-    const vector<MatchTemplate>& matcher, double& score) {
+    const vector<MatchTemplate>& matcher, double& score, vector<double>* ranks) {
 
     if (matcher.empty() || charImg.empty()) {
         score = 0;
@@ -182,6 +216,7 @@ int CharacterRecognizer::matchCharacter(const Mat& charImg,
         bestByClass[t.classIdx] = max(bestByClass[t.classIdx], s);
     }
 
+    if (ranks) *ranks = bestByClass;
     // 找最高分和次高分
     int bestIdx = 0;
     double bestScore = -1e9, secondScore = -1e9;
