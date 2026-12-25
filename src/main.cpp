@@ -1,4 +1,9 @@
+#include "Pipeline.h"
+#ifdef PLATE_QT
+int workbench(int argc,wchar_t** argv);
+#else
 #include "UI.h"
+#endif
 #include <chrono>
 #include <fstream>
 
@@ -32,7 +37,11 @@ int wmain(int argc, wchar_t** argv) {
         if (mode != L"fixed" && mode != L"adaptive") return 2;
         return batch(argv[2],argv[3],mode == L"fixed");
     }
+#ifdef PLATE_QT
+    return workbench(argc,argv);
+#else
     if (argc != 1) return 2;
     Application app;
     return app.run(GetModuleHandle(nullptr));
+#endif
 }
