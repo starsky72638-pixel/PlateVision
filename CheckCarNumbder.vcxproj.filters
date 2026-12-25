@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="源文件">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="头文件">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
+    </Filter>
+    <Filter Include="资源文件">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    </Filter>
+    <!-- 模块化虚拟目录 -->
+    <Filter Include="Common">
+      <UniqueIdentifier>{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="PlateDetection">
+      <UniqueIdentifier>{B2C3D4E5-F6A7-8901-BCDE-F12345678901}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="PlatePreprocess">
+      <UniqueIdentifier>{C3D4E5F6-A7B8-9012-CDEF-123456789012}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CharacterSegmentation">
+      <UniqueIdentifier>{D4E5F6A7-B8C9-0123-DEF1-234567890123}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="FeatureExtraction">
+      <UniqueIdentifier>{E5F6A7B8-C9D0-1234-EF12-345678901234}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CharacterRecognition">
+      <UniqueIdentifier>{F6A7B8C9-D0E1-2345-F123-456789012345}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="UI">
+      <UniqueIdentifier>{A7B8C9D0-E1F2-3456-ABCD-567890123456}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Main">
+      <UniqueIdentifier>{B8C9D0E1-F2A3-4567-BCDE-678901234567}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <!-- 头文件分配到各模块 -->
+  <ItemGroup>
+    <ClInclude Include="include\Common.h">
+      <Filter>Common</Filter>
+    </ClInclude>
+    <ClInclude Include="include\PlateDetection.h">
+      <Filter>PlateDetection</Filter>
+    </ClInclude>
+    <ClInclude Include="include\PlatePreprocess.h">
+      <Filter>PlatePreprocess</Filter>
+    </ClInclude>
+    <ClInclude Include="include\CharacterSegmentation.h">
+      <Filter>CharacterSegmentation</Filter>
+    </ClInclude>
+    <ClInclude Include="include\FeatureExtraction.h">
+      <Filter>FeatureExtraction</Filter>
+    </ClInclude>
+    <ClInclude Include="include\CharacterRecognition.h">
+      <Filter>CharacterRecognition</Filter>
+    </ClInclude>
+    <ClInclude Include="include\UI.h">
+      <Filter>UI</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <!-- 源文件分配到各模块 -->
+  <ItemGroup>
+    <ClCompile Include="src\Common.cpp">
+      <Filter>Common</Filter>
+    </ClCompile>
+    <ClCompile Include="src\PlateDetection.cpp">
+      <Filter>PlateDetection</Filter>
+    </ClCompile>
+    <ClCompile Include="src\PlatePreprocess.cpp">
+      <Filter>PlatePreprocess</Filter>
+    </ClCompile>
+    <ClCompile Include="src\CharacterSegmentation.cpp">
+      <Filter>CharacterSegmentation</Filter>
+    </ClCompile>
+    <ClCompile Include="src\FeatureExtraction.cpp">
+      <Filter>FeatureExtraction</Filter>
+    </ClCompile>
+    <ClCompile Include="src\CharacterRecognition.cpp">
+      <Filter>CharacterRecognition</Filter>
+    </ClCompile>
+    <ClCompile Include="src\UI.cpp">
+      <Filter>UI</Filter>
+    </ClCompile>
+    <ClCompile Include="src\main.cpp">
+      <Filter>Main</Filter>
+    </ClCompile>
+  </ItemGroup>
+</Project>
