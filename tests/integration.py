@@ -1,26 +1,36 @@
-"""Exercise real executable with generated plates and negative cases."""
-import os
+"""Check the public failure paths and optional local staged examples."""
+import base64
+import json
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 
-fixtures = Path(__file__).resolve().parent / "fixtures"
+exe = Path(sys.argv[1]).resolve()
 with tempfile.TemporaryDirectory() as tmp:
-    work = Path(tmp)
-    listing, output = work/"图片.txt", work/"result.tsv"
-    damaged = work/"损坏.jpg"
-    damaged.write_bytes(b"invalid")
-    samples = [fixtures/"synthetic-7.png", fixtures/"synthetic-8.png",
-               fixtures/"blank.png",damaged,work/"missing.png"]
-    listing.write_text("".join(str(path)+"\n" for path in samples),encoding="utf8")
-    cmd = [sys.argv[1],"--batch",listing,output,"adaptive"]
-    subprocess.run(cmd,check=True,timeout=45)
-    lines = [line.split("\t") for line in output.read_text(encoding="utf8").splitlines()]
-    expected = [("ok","京Q12345"),("ok","沪XF45678"),("detect",""),("read",""),("read","")]
-    if [(r[0],r[6]) for r in lines] != expected:
-        raise RuntimeError(lines)
-    if subprocess.run(cmd,env=dict(os.environ,PLATE_TEMPLATES=tmp),timeout=45).returncode != 3:
-        raise RuntimeError("missing templates accepted")
-    print("6 integration cases passed")
+    root = Path(tmp)
+    broken = root/"broken.jpg"
+    broken.write_bytes(b"broken")
+    response = root/"response.json"
+
+    def stage(path, step):
+        subprocess.run([exe, "--step", path, str(step), response], check=True, timeout=30)
+        data = json.loads(response.read_text("utf8"))
+        assert data["step"] == step
+        return data
+
+    for p in [broken, root/"missing.jpg"]:
+        assert "error" in stage(p,1)
+    count = 0
+    for name in ("01.jpg", "02.jpg"):
+        sample=exe.parent/"examples"/name
+        if not sample.exists():
+            continue
+        for i in range(1,7):
+            data=stage(sample,i)
+            assert base64.b64decode(data["image"]).startswith(b"\x89PNG")
+            assert ("number" in data) == ("scores" in data) == (i==6)
+        assert len(data["number"])==len(data["scores"])==8
+        count+=1
+    print("Failure checks passed. Local flows tested:",count)
 

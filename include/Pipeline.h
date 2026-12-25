@@ -24,5 +24,5 @@ class Pipeline {
     CharacterRecognizer recognizer;
 public:
     bool load();
-    Recognition run(const std::filesystem::path& path, bool fixed = false);
+    Recognition run(const std::filesystem::path& path, bool fixed = false, int lastStep = 6);
 };

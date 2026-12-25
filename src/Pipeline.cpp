@@ -20,7 +20,7 @@ bool Pipeline::load() {
     return recognizer.isInitialized();
 }
 
-Recognition Pipeline::run(const fs::path& path, bool fixed) {
+Recognition Pipeline::run(const fs::path& path, bool fixed, int lastStep) {
     Recognition r;
     try {
         r.original = readImage(path, IMREAD_COLOR);
@@ -35,13 +35,16 @@ Recognition Pipeline::run(const fs::path& path, bool fixed) {
                      cvRound(b.width/scale), cvRound(b.height/scale)) &
                 Rect(0,0,r.original.cols,r.original.rows);
         rectangle(r.display, r.box, Scalar(60,220,145), 3);
+        if (lastStep == 1) { r.status="ok"; return r; }
         r.status = "correct";
         r.corrected = preprocessor.correctPerspective(r.original, best.rect, scale);
         if (r.corrected.empty()) return r;
+        if (lastStep == 2) { r.status="ok"; return r; }
         r.cropped = preprocessor.cropWhiteBorder(r.corrected);
         if (r.cropped.empty()) return r;
         if (r.cropped.cols < r.corrected.cols*.8 || r.cropped.rows < r.corrected.rows*.65)
             r.cropped = r.corrected.clone();
+        if (lastStep == 3) { r.status="ok"; return r; }
         r.status = "segment";
         Mat hsv, green;
         cvtColor(r.cropped,hsv,COLOR_BGR2HSV);
@@ -56,7 +59,9 @@ Recognition Pipeline::run(const fs::path& path, bool fixed) {
             cvtColor(r.cropped,gray,COLOR_BGR2GRAY);
             threshold(gray,r.binary,0,255,THRESH_BINARY_INV|THRESH_OTSU);
         }
+        if (lastStep == 4) { r.status="ok"; return r; }
         if (!segmenter.segmentCharacters(r.binary,r.characters,r.slots,fixed)) return r;
+        if (lastStep == 5) { r.status="ok"; return r; }
         r.status = "templates";
         if (!recognizer.isInitialized() && !load()) return r;
         r.status = "recognize";
